@@ -546,8 +546,8 @@ class Rivalry:
 		segments: pd.DataFrame,
 		score_1_name: str,
 		score_2_name: str,
-		rival_a: Point,
-		rival_b: Point,
+		rival_a: ReferencePoint,
+		rival_b: ReferencePoint,
 		bisector: Bisector,
 		west: West,
 		east: East,
@@ -715,8 +715,8 @@ class Rivalry:
 		segments: pd.DataFrame,
 		score_1_name: str,
 		score_2_name: str,
-		rival_a: Point,
-		rival_b: Point,
+		rival_a: ReferencePoint,
+		rival_b: ReferencePoint,
 		bisector: Bisector,
 		west: West,
 		east: East,
@@ -930,8 +930,8 @@ class Rivalry:
 		segments: pd.DataFrame,
 		score_1_name: str,
 		score_2_name: str,
-		rival_a: Point,
-		rival_b: Point,
+		rival_a: ReferencePoint,
+		rival_b: ReferencePoint,
 		bisector: Bisector,
 		point_coords: pd.DataFrame,
 		hor_dim: int,
@@ -1141,8 +1141,8 @@ class Rivalry:
 		segments: pd.DataFrame,
 		score_1_name: str,
 		score_2_name: str,
-		rival_a: Point,
-		rival_b: Point,
+		rival_a: ReferencePoint,
+		rival_b: ReferencePoint,
 		bisector: Bisector,
 		first_div: float,
 		second_div: float,
@@ -1338,7 +1338,10 @@ class Rivalry:
 		# --------------------------------------------------------------------
 
 	def dividers(
-		self, source: ConfigurationFeature, rival_a: Point, rival_b: Point
+		self,
+		source: ConfigurationFeature,
+		rival_a: ReferencePoint,
+		rival_b: ReferencePoint,
 	) -> None:
 		"""Determines the point on each dimension that separates rivals
 		on that dimension
@@ -1378,8 +1381,8 @@ class Rivalry:
 
 	def _establish_slope_and_cross_points(
 		self,
-		rival_a: Point,
-		rival_b: Point,
+		rival_a: ReferencePoint,
+		rival_b: ReferencePoint,
 		battleground_percent: float,
 		point_coords: pd.DataFrame,
 	) -> tuple[float, float]:
@@ -1435,7 +1438,7 @@ class Rivalry:
 	# ------------------------------------------------------------------------
 
 	def _determine_connector_mid_point(
-		self, rival_a: Point, rival_b: Point
+		self, rival_a: ReferencePoint, rival_b: ReferencePoint
 	) -> None:
 		self.mid_point.x = (rival_b.x + rival_a.x) / 2.0
 		self.mid_point.y = (rival_b.y + rival_a.y) / 2.0
@@ -1445,7 +1448,7 @@ class Rivalry:
 	# ------------------------------------------------------------------------
 
 	def _determine_connector_slope(
-		self, rival_a: Point, rival_b: Point
+		self, rival_a: ReferencePoint, rival_b: ReferencePoint
 	) -> float:
 		dx = rival_b.x - rival_a.x
 		if abs(dx) < self.EPSILON:
@@ -1459,8 +1462,8 @@ class Rivalry:
 
 	def _determine_east_and_west_cross_points(
 		self,
-		rival_a: Point,
-		rival_b: Point,
+		rival_a: ReferencePoint,
+		rival_b: ReferencePoint,
 		mid_point: Point,
 		connector_threshold: float,
 		point_1: Point,
@@ -1529,8 +1532,8 @@ class Rivalry:
 
 	def _establish_lines_defining_contest_and_segments(
 		self,
-		rival_a: Point,
-		rival_b: Point,
+		rival_a: ReferencePoint,
+		rival_b: ReferencePoint,
 		point_coords: pd.DataFrame,
 		battleground_percent: float,
 	) -> None:
@@ -3112,8 +3115,8 @@ class Rivalry:
 	def set_connector_direction(
 		self,
 		point_coords: pd.DataFrame,
-		rival_a: Point,
-		rival_b: Point,
+		rival_a: ReferencePoint,
+		rival_b: ReferencePoint,
 		hor_dim: int,
 		vert_dim: int,
 	) -> str:
@@ -3177,8 +3180,8 @@ class Rivalry:
 	def set_connector_length(
 		self,
 		point_coords: pd.DataFrame,
-		rival_a: Point,
-		rival_b: Point,
+		rival_a: ReferencePoint,
+		rival_b: ReferencePoint,
 		hor_dim: int,
 		vert_dim: int,
 	) -> float:
@@ -3441,8 +3444,8 @@ class Rivalry:
 	# ------------------------------------------------------------------------
 
 	def _establish_regions_defining_contest_and_segments(self) -> None:
-		# rival_a: Point,
-		# rival_b: Point,
+		# rival_a: ReferencePoint,
+		# rival_b: ReferencePoint,
 		# point_coords: pd.DataFrame,
 		# battleground_percent: float) -> None:
 

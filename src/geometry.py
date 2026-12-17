@@ -607,7 +607,15 @@ class PlotExtremes(NamedTuple):
 
 class Point:
 	def __init__(
-		self, *args: float, **kwargs: float | str | None
+		self,
+		*args: float,
+		name: str = "",
+		label: str = "",
+		color: str = "black",
+		size: int = 1,
+		style: str = "dot",
+		kind: str = "",
+		**coords: float | None,
 	) -> None:
 		"""Represents a point in n-dimensional space with dimension-neutral
 		coordinate naming.
@@ -618,16 +626,13 @@ class Point:
 
 		Args:
 			*args: Positional coordinates that map to dim_1, dim_2, etc.
-			**kwargs: Named coordinates or metadata attributes
-				- index: Optional index value for the point
-				- name: Name of the point
-				- label: Display label for the point
-				- color: Color for visual display
-				- size: Size when displayed
-				- style: Display style (e.g., "dot")
-				- kind: Type classification for the point
-				- Any other keyword arguments will be treated as named
-				coordinates
+			name: Name of the point
+			label: Display label for the point
+			color: Color for visual display
+			size: Size when displayed
+			style: Display style (e.g., "dot")
+			kind: Type classification for the point
+			**coords: Named coordinates (None values are skipped)
 
 		Examples:
 			# Standard positional usage (stores as x, y, z)
@@ -654,25 +659,24 @@ class Point:
 
 		"""
 		# Store metadata attributes
-		self.index: int | None = kwargs.pop("index", None)
-		self.name: str = kwargs.pop("name", "")
-		self.label: str = kwargs.pop("label", "")
-		self.color: str = kwargs.pop("color", "black")
-		self.size: int = kwargs.pop("size", 1)
-		self.style: str = kwargs.pop("style", "dot")
-		self.kind: str = kwargs.pop("kind", "")
+		self.name: str = name
+		self.label: str = label
+		self.color: str = color
+		self.size: int = size
+		self.style: str = style
+		self.kind: str = kind
 		self.text_item: object | None = None  # For pyqtgraph TextItem widget
 
 		# Store coordinates with dimension-neutral naming
-		self._coords = {}
+		self._coords: dict[str, float] = {}
 
 		# Handle positional args as dim_1, dim_2, etc.
-		for i, arg in enumerate(args):
-			dim_name = f"dim_{i + 1}"
+		for each_arg, arg in enumerate(args):
+			dim_name = f"dim_{each_arg + 1}"
 			self._coords[dim_name] = float(arg)
 
-		# Handle named coordinates from kwargs
-		for key, value in kwargs.items():
+		# Handle named coordinates
+		for key, value in coords.items():
 			if value is not None:
 				self._coords[key] = float(value)
 
@@ -775,7 +779,9 @@ class Point:
 			return self._coords.get(key)
 
 	def __setitem__(self, key: str | int, value: float) -> None:
-		self._coords[key] = float(value)
+		# An int key names a dimension, as in __getitem__: point[0] -> dim_1
+		dim_name = f"dim_{key + 1}" if isinstance(key, int) else key
+		self._coords[dim_name] = float(value)
 
 	def __str__(self) -> str:
 		"""Return a string representation of the Point with formatted
@@ -794,22 +800,23 @@ class Point:
 class ReferencePoint(Point):
 	"""A Point used as a reference point in rivalry analysis.
 
-	ReferencePoints are guaranteed to have an index set, distinguishing
-	them from general Points which may not be indexed.
+	ReferencePoints always have an index (the point's row in the active
+	configuration), distinguishing them from general Points, which have
+	none.
 	"""
 
 	def __init__(
-		self, *args: float, **kwargs: float | str
+		self, *args: float, index: int = 0, name: str = ""
 	) -> None:
-		"""Initialize a ReferencePoint with required index.
+		"""Initialize a ReferencePoint.
 
 		Args:
 			*args: Positional coordinates
-			**kwargs: Named coordinates and metadata (index required)
+			index: Row of the point in the active configuration
+			name: Name of the point
 		"""
-		super().__init__(*args, **kwargs)
-		# Override index type to be non-optional
-		self.index: int = self.index if self.index is not None else 0
+		super().__init__(*args, name=name)
+		self.index: int = index
 
 
 # --------------------------------------------------------------------------
@@ -837,7 +844,7 @@ class Polygon(Region):
 
 		self._x: list[float] = vertices.x
 		self._y: list[float] = vertices.y
-		self._corners: Corners = corners
+		self._corners: Corners | None = corners
 		self._points: PeoplePoints = points or PeoplePoints([], [])
 		self._fill = fill
 		self._tribe: str = tribe
