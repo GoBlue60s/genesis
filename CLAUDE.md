@@ -47,7 +47,7 @@ python src/spaces.py
   `uv sync --upgrade` to move to the latest versions
 - Add or remove libraries with `uv add` / `uv remove`, and mirror the
   change in `requirements.txt` (kept for pip users)
-- Target Python version: 3.15.2
+- Target Python version: 3.15.3
 - Activate the virtual environment before running commands
 
 ## Code Architecture
