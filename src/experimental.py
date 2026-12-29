@@ -39,7 +39,7 @@ from geometry import Point
 
 class DataFrameViewer(QWidget):
 	#   This is used by the tester command
-	def __init__(self, dataframe: pd.DataFrame = None) -> None:
+	def __init__(self, dataframe: pd.DataFrame | None = None) -> None:
 		super().__init__()
 
 		self.table_widget: QTableWidget = QTableWidget()
@@ -66,10 +66,10 @@ class DataFrameViewer(QWidget):
 		self.table_widget.setRowCount(self.dataframe.shape[0])
 		self.table_widget.setColumnCount(self.dataframe.shape[1])
 		self.table_widget.setHorizontalHeaderLabels(
-			map(str, self.dataframe.columns)
+			[str(each_column) for each_column in self.dataframe.columns]
 		)
 		self.table_widget.setVerticalHeaderLabels(
-			map(str, self.dataframe.index)
+			[str(each_row) for each_row in self.dataframe.index]
 		)
 
 		# Populate the QTableWidget with the DataFrame data
@@ -77,7 +77,8 @@ class DataFrameViewer(QWidget):
 			for col in range(self.dataframe.shape[1]):
 				item = QTableWidgetItem(str(self.dataframe.iloc[row, col]))
 				item.setTextAlignment(
-					QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter
+					QtCore.Qt.AlignmentFlag.AlignRight
+					| QtCore.Qt.AlignmentFlag.AlignVCenter
 				)
 				self.table_widget.setItem(row, col, item)
 
@@ -96,7 +97,10 @@ class DataFrameViewer(QWidget):
 
 class Item:
 	def __init__(
-		self, name: str = "", label: str = "", location: Point = None
+		self,
+		name: str = "",
+		label: str = "",
+		location: Point | None = None,
 	) -> None:
 		"""Initialize an Item with a name, label, and location.
 
@@ -125,8 +129,8 @@ class ItemFrame:
 
 	def __init__(
 		self,
-		data: dict | None = None,
-		index: int | None = None,
+		data: dict | list | None = None,
+		index: list[int | str] | None = None,
 		columns: list[str] | None = None,
 		dim_names: list[str] | None = None,
 		dim_labels: list[str] | None = None,
@@ -151,8 +155,8 @@ class ItemFrame:
 			dim_labels: Display labels for dimensions
 		
 		"""
-		self._data = {}
-		self._index = index if index is not None else []
+		self._data: dict[int | str, Item] = {}
+		self._index: list[int | str] = index if index is not None else []
 		self._columns = (
 			columns if columns is not None else ["name", "label", "location"]
 		)
@@ -182,7 +186,7 @@ class ItemFrame:
 		# Set shape attribute (rows, columns)
 		self._shape = (len(self._data), len(self._columns))
 
-	def _create_item_from_row(self, row: int) -> Item:
+	def _create_item_from_row(self, row: list) -> Item:
 		"""Create an Item from a list of values.
 
 		Args:
@@ -237,7 +241,7 @@ class ItemFrame:
 		"""Get an item by index."""
 		return self[index]
 
-	def get_dimension_coords(self, dim_name: str) -> list[float]:
+	def get_dimension_coords(self, dim_name: str) -> list[float | None]:
 		"""Get all coordinate values for a specific dimension.
 
 		Args:
@@ -274,7 +278,7 @@ class ItemFrame:
 		return dim_coords
 
 	@property
-	def dim_1_coords(self) -> list[float]:
+	def dim_1_coords(self) -> list[float | None]:
 		"""Get all coordinates for dimension 1 as a list."""
 
 		dim_name = (
@@ -286,7 +290,7 @@ class ItemFrame:
 		return coords
 
 	@property
-	def dim_2_coords(self) -> list[float]:
+	def dim_2_coords(self) -> list[float | None]:
 		"""Get all coordinates for dimension 2 as a list."""
 		if len(self._dim_names) < TEST_FOR_LESS_THAN_TWO_COORDINATES:
 			return []
@@ -295,7 +299,7 @@ class ItemFrame:
 		return coords
 
 	@property
-	def dim_3_coords(self) -> list[float]:
+	def dim_3_coords(self) -> list[float | None]:
 		"""Get all coordinates for dimension 3 as a list."""
 		if len(self._dim_names) < TEST_FOR_LESS_THAN_THREE_COORDINATES:
 			return []
@@ -304,7 +308,7 @@ class ItemFrame:
 		return coords
 
 	@property
-	def dim_4_coords(self) -> list[float]:
+	def dim_4_coords(self) -> list[float | None]:
 		"""Get all coordinates for dimension 4 as a list."""
 		if len(self._dim_names) < TEST_FOR_LESS_THAN_FOUR_COORDINATES:
 			return []

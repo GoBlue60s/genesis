@@ -5,9 +5,10 @@ import numpy as np
 import pyqtgraph as pg
 import peek # noqa: F401
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 if TYPE_CHECKING:
+	from PySide6.QtWidgets import QGraphicsGridLayout
 	# import numpy as np
 	from director import Status
 from exceptions import UnderDevelopmentError, SelectionError
@@ -174,14 +175,14 @@ class PyQtGraphCommon:
 		im: pg.ImageItem,
 	) -> None:
 		# Handle NaN values in image data
-		image_data = im.image
-		if np.isnan(image_data).all():  # type: ignore[call-overload]
+		image_data = np.asarray(im.image, dtype=float)
+		if np.isnan(image_data).all():
 			# If all values are NaN, use default range
 			min_val, max_val = 0.0, 1.0
 		else:
 			# Use nanmin/nanmax to ignore NaN values
-			min_val = np.nanmin(image_data)  # type: ignore[call-overload]
-			max_val = np.nanmax(image_data)  # type: ignore[call-overload]
+			min_val = np.nanmin(image_data)
+			max_val = np.nanmax(image_data)
 
 			# If min and max are the same, create a small range
 			if min_val == max_val:
@@ -465,7 +466,7 @@ class PyQtGraphCommon:
 		)
 		ndyad = self._director.similarities_active.ndyad
 		ranks_df = self._director.similarities_active.ranks_df
-		shepard_axis = self.shepard_axis
+		shepard_axis = self._director.common.shepard_axis
 		command = self._director.command
 
 		x_coords = []
@@ -916,15 +917,16 @@ class PyQtGraphCommon:
 	def disable_mouse_events(
 		self, graphics_layout_widget: pg.GraphicsLayoutWidget
 	) -> None:
+		# pyqtgraph replaces Qt's layout() method with a grid layout
+		grid_layout = cast(
+			"QGraphicsGridLayout", graphics_layout_widget.ci.layout)
 		# Loop over each row
-		for row in range(graphics_layout_widget.ci.layout.rowCount()):
+		for row in range(grid_layout.rowCount()):
 			# Loop over each column
-			for col in range(
-				graphics_layout_widget.ci.layout.columnCount()
-			):
+			for col in range(grid_layout.columnCount()):
 				# Get the item in the cell
-				item = graphics_layout_widget.ci.layout.itemAt(row, col)
+				item = grid_layout.itemAt(row, col)
 				# Check if item is a PlotItem
-				if isinstance(item, pg.PlotItem):
+				if isinstance(item, pg.PlotItem) and item.vb is not None:
 					# Disable mouse events for this PlotItem
 					item.vb.setMouseEnabled(x=False, y=False)

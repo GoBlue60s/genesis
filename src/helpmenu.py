@@ -180,8 +180,7 @@ class AboutCommand:
 			table_widget.setHorizontalHeaderLabels([combined_faux_header])
 			header_item = QTableWidgetItem(combined_faux_header)
 			#
-			header_item.setTextAlignment(QtCore.Qt.AlignCenter) \
-				# type: ignore[unresolved-attribute]
+			header_item.setTextAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
 			header_item.setBackground(QColor(faux_header_shade))
 			table_widget.horizontalHeader().show()
 
@@ -198,7 +197,7 @@ class AboutCommand:
 			header_item = QTableWidgetItem(combined_faux_header)
 
 			# Center the text in the custom header and shade it
-			header_item.setTextAlignment(QtCore.Qt.AlignCenter) # type: ignore[unresolved-attribute]
+			header_item.setTextAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
 			header_item.setBackground(QColor(faux_header_shade))
 
 			table_widget.setItem(0, 0, header_item)

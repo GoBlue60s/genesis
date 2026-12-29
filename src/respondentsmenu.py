@@ -3,7 +3,7 @@ from __future__ import annotations
 import random
 import pandas as pd
 import peek # noqa: F401
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 
 # from dialogs import ModifyValuesDialog, PairofPointsDialog
@@ -661,14 +661,15 @@ class SampleDesignerCommand:
 
 		sample_design.sort_values(by=["Repetition", "RespId"], inplace=True)
 
-		sample_design_frequencies = (
-			sample_design.groupby(["Repetition", "Selected"])  # type: ignore[call-overload]
-			.size()
-			.reset_index(name="Count")
+		# size() on grouped rows returns a Series of counts
+		group_sizes = cast(
+			"pd.Series",
+			sample_design.groupby(["Repetition", "Selected"]).size(),
 		)
-		sample_design_frequencies_as_json = sample_design_frequencies.to_json(
-			orient="records"
-		)
+		sample_design_frequencies = group_sizes.reset_index(name="Count")
+		# to_json returns the text when no path is given
+		sample_design_frequencies_as_json = cast(
+			"str", sample_design_frequencies.to_json(orient="records"))
 
 		self._director.uncertainty_active.sample_design = sample_design
 		self._director.uncertainty_active.sample_design_nrepetitions = (

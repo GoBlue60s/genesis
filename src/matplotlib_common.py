@@ -8,7 +8,7 @@ from matplotlib.patches import Ellipse
 import numpy as np
 from PySide6.QtWidgets import QSizePolicy, QSpacerItem
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
 	from director import Status
@@ -570,8 +570,7 @@ class MatplotlibCommon:
 		self._director.tab_gallery_layout.addWidget(canvas_gallery)
 		# Add a spacer at the end to push plots to the top
 		spacer = QSpacerItem(
-			20, 40, QSizePolicy.Minimum, QSizePolicy.Expanding \
-			# type: ignore[unresolved-argument]
+			20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding
 		)
 		self._director.tab_gallery_layout.addItem(spacer)
 		plt.close(fig)
@@ -585,7 +584,7 @@ class MatplotlibCommon:
 		ax: plt.Axes,
 		n_std: float = 3.0,
 		facecolor: str = "none",
-		**kwargs: object,
+		**kwargs: Any,  # noqa: ANN401
 	) -> Ellipse:
 		"""
 		Create a plot of the covariance confidence ellipse of *x* and *y*.
@@ -621,7 +620,7 @@ class MatplotlibCommon:
 			width=ell_radius_x * 2,
 			height=ell_radius_y * 2,
 			facecolor=facecolor,
-			**kwargs,  # type: ignore[arg-type]
+			**kwargs,
 		)
 
 		# Calculating the standard deviation of x from
@@ -653,11 +652,9 @@ class MatplotlibCommon:
 		self, ax: plt.Axes, x_coords: np.ndarray, y_coords: np.ndarray
 	) -> None:
 		"""Add ellipse mode visualization to uncertainty plots."""
-		ax.patches.Ellipse = ( # type: ignore[unresolved-attribute]
-			self.confidence_ellipse_using_matplotlib(
-				x_coords, y_coords, ax, n_std=2.0,
-				facecolor="none", edgecolor="r"
-			)
+		self.confidence_ellipse_using_matplotlib(
+			x_coords, y_coords, ax, n_std=2.0,
+			facecolor="none", edgecolor="r"
 		)
 
 	def add_box_mode_matplotlib(self, ax: plt.Axes, each_point: int) -> None:

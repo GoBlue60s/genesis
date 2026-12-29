@@ -7,45 +7,26 @@ import pandas as pd
 import weakref
 from types import SimpleNamespace
 
+from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
+from matplotlib.figure import Figure
+from PySide6.QtWidgets import QWidget
+
 if TYPE_CHECKING:
 	from collections.abc import Callable
 	from director import Status
 
-# Import for type checking unpickleable objects
-# Declare types that may not be available
-FigureCanvasQTAgg: type | None = None
-Figure: type | None = None
-
-try:
-	from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
-	from matplotlib.figure import Figure
-	MATPLOTLIB_AVAILABLE = True
-except ImportError:
-	MATPLOTLIB_AVAILABLE = False
-
-QWidget: type | None = None
-
-try:
-	from PySide6.QtWidgets import QWidget
-	QT_AVAILABLE = True
-except ImportError:
-	QT_AVAILABLE = False
-
 # ----------------------------------------------------------------------------
 
 
-SKIP_TYPES = (
+SKIP_TYPES: tuple[type, ...] = (
 	weakref.ref,
 	weakref.WeakMethod,
 	weakref.ProxyType,
 	weakref.CallableProxyType,
+	FigureCanvasQTAgg,
+	Figure,
+	QWidget,
 )
-
-if MATPLOTLIB_AVAILABLE:
-	SKIP_TYPES += (FigureCanvasQTAgg, Figure)
-
-if QT_AVAILABLE:
-	SKIP_TYPES += (QWidget,)
 
 
 def _handle_basic_types_and_memo(

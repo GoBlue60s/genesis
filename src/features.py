@@ -135,7 +135,7 @@ class ConfigurationFeature:
 	# ------------------------------------------------------------------------
 
 	def _populate_base_groups_to_show(
-		self, base_groups_to_show: str | list[str]
+		self, base_groups_to_show: str
 	) -> PeoplePoints:
 		director = self._director
 		common = director.common
@@ -977,7 +977,7 @@ class ScoresFeature:
 		self.hor_axis_name: str = ""
 		self.vert_axis_name: str = ""
 		self.stats_scores: pd.DataFrame = pd.DataFrame()
-		self.avg_scores: pd.DataFrame = pd.DataFrame()
+		self.avg_scores: pd.Series = pd.Series(dtype=float)
 		self.hor_max: float = 0.0
 		self.hor_min: float = 0.0
 		self.vert_max: float = 0.0
@@ -1091,8 +1091,8 @@ class SimilaritiesFeature:
 		self.ranked_similarities_as_dict: dict = {}
 		self.ranked_similarities_as_dataframe: pd.DataFrame = pd.DataFrame()
 		self.sorted_ranked_similarities_w_pairs: list = []
-		self.differences_of_ranks_as_list: list[int] = []
-		self.differences_of_ranks_as_square: list[list[int]] = []
+		self.differences_of_ranks_as_list: np.ndarray = np.array([])
+		self.differences_of_ranks_as_square: np.ndarray = np.empty((0, 0))
 		self.differences_of_ranks_as_dataframe = pd.DataFrame()
 		self.shepard_diagram_table_as_square: np.ndarray = np.empty(0)
 		self.shepard_diagram_table_as_dataframe = pd.DataFrame()
@@ -1134,7 +1134,7 @@ class SimilaritiesFeature:
 		)
 		item_names = self._director.similarities_active.item_names
 
-		square = np.empty((nreferent, nreferent))
+		square = np.zeros((nreferent, nreferent))
 
 		differences_of_ranks_as_list = (
 			ranked_similarities_as_list - ranked_distances_as_list
@@ -1219,7 +1219,7 @@ class SimilaritiesFeature:
 		item_names = self._director.similarities_active.item_names
 
 		pd.set_option("display.float_format", lambda x: f"{x:.2f}")
-		shepard_square: np.ndarray = np.empty((nreferent, nreferent))
+		shepard_square: np.ndarray = np.zeros((nreferent, nreferent))
 		next_dist = 0
 		next_simi = 0
 		for each_item in range(nreferent):

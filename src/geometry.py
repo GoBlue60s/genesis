@@ -63,7 +63,7 @@ class Circle(Region):
 	) -> None:
 		super().__init__(name, fill, tribe, color, thickness, style)
 
-		self._center = center
+		self._center: Point = center or Point()
 		self._radius = radius
 		self._points: PeoplePoints = points or PeoplePoints([], [])
 		self._fill = fill
@@ -114,8 +114,8 @@ class LineInPlot:
 		self._bottom: bool = False
 		self._x: float | None = None
 		self._y: float | None = None
-		self._cross_x: float | None = None
-		self._cross_y: float | None = None
+		self._cross_x: float = 0.0
+		self._cross_y: float = 0.0
 		self._slope: float = 0.0
 		self._color: str = color
 		self._thickness: int = thickness

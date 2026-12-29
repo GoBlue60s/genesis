@@ -10,7 +10,7 @@ from constants import (
 	CORE_SIZE_HALF,
 	MAXIMUM_NUMBER_OF_DIMENSIONS_FOR_PLOTTING,
 )
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
 	import pandas as pd
@@ -299,7 +299,7 @@ class PyQtGraphMethods:
 			text="M", color=(0, 0, 0), anchor=(1.0, 0.0)
 		)
 		bisector_middle_name.setPos(
-			bisector_cross_x, bisector_cross_y)  # type: ignore[arg-type]
+			bisector_cross_x, bisector_cross_y)
 		plot.addItem(bisector_middle_name)
 
 		battleground_people_points = (
@@ -696,8 +696,8 @@ class PyQtGraphMethods:
 		rival_b = rivalry.rival_b
 		# connector = rivalry.connector
 		ndim = configuration_active.ndim
-		bisector_cross_x = cast("float", rivalry.bisector._cross_x)
-		bisector_cross_y = cast("float", rivalry.bisector._cross_y)
+		bisector_cross_x = rivalry.bisector._cross_x
+		bisector_cross_y = rivalry.bisector._cross_y
 
 		if ndim > MAXIMUM_NUMBER_OF_DIMENSIONS_FOR_PLOTTING:
 			title = "Too many dimensions for plotting"

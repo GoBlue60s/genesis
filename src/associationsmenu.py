@@ -494,7 +494,7 @@ class RanksDifferencesCommand:
 	# ------------------------------------------------------------------------
 
 	def _build_lower_triangular(
-		self, flat_array: list, nreferent: int
+		self, flat_array: list | np.ndarray, nreferent: int
 	) -> list[list]:
 		"""Convert flat array to lower triangular list of lists."""
 		lower_triangular = []

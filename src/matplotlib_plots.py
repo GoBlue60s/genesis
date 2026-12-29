@@ -276,9 +276,9 @@ class MatplotlibMethods:
 			ax, battleground_people_points
 		)
 
-		ax.text(bisector_cross_x, bisector_cross_y, "M")  # type: ignore[arg-type]
-		ax.text(west_cross_x, west_cross_y, "W")  # type: ignore[arg-type]
-		ax.text(east_cross_x, east_cross_y, "E")  # type: ignore[arg-type]
+		ax.text(bisector_cross_x, bisector_cross_y, "M")
+		ax.text(west_cross_x, west_cross_y, "W")
+		ax.text(east_cross_x, east_cross_y, "E")
 
 		director.set_focus_on_tab("Plot")
 
@@ -684,19 +684,19 @@ class MatplotlibMethods:
 		core_radius = rivalry.core_radius
 
 		core_a = plt.Circle(
-			(core_left_center.x, core_left_center.y),  # type: ignore[arg-type]
-			radius=core_radius,  # type: ignore[arg-type]
-			color=core_left._fill,  # type: ignore[arg-type]
+			(core_left_center.x, core_left_center.y),
+			radius=core_radius,
+			color=core_left._fill,
 		)
 		core_b = plt.Circle(
-			(core_right_center.x, core_right_center.y),  # type: ignore[arg-type]
-			radius=core_radius,  # type: ignore[arg-type]
-			color=core_right._fill,  # type: ignore[arg-type]
+			(core_right_center.x, core_right_center.y),
+			radius=core_radius,
+			color=core_right._fill,
 		)
 
-		configuration_active._core_a = core_a  # type: ignore[assignment]
-		configuration_active._core_b = core_b  # type: ignore[assignment]
-		configuration_active._core_radius = core_radius  # type: ignore[assignment]
+		configuration_active._core_a = core_a
+		configuration_active._core_b = core_b
+		configuration_active._core_radius = core_radius
 
 		director.set_focus_on_tab("Plot")
 

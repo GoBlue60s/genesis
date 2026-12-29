@@ -622,7 +622,7 @@ class DependencyChecking:
 				(continue checking)
 		"""
 		existing_abandoned: bool = False
-		abandon_dict = {
+		abandon_dict: dict[str, Callable[[], None]] = {
 			"Configuration": self._director.abandon_configuration,
 			"Target": self._director.abandon_target,
 			"Grouped data": self._director.abandon_grouped_data,
@@ -667,7 +667,7 @@ class DependencyChecking:
 			self._conflict_options,
 		)
 		result = dialog.exec()
-		if result == QDialog.Accepted:  # type: ignore[attr-defined]
+		if result == QDialog.DialogCode.Accepted:
 			selected_option = dialog.selected_option  # + 1
 
 			match selected_option:
