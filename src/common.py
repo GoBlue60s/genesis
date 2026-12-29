@@ -2237,26 +2237,6 @@ class Spaces:
 
 	# ------------------------------------------------------------------------
 
-	@staticmethod
-	def resize_and_set_table_size(
-		gui_output_as_widget: QTableWidget, fudge: int
-	) -> None:
-		n_rows = gui_output_as_widget.rowCount()
-		#
-		gui_output_as_widget.resizeColumnsToContents()
-		gui_output_as_widget.resizeRowsToContents()
-		#
-		height_of_rows = sum(
-			[gui_output_as_widget.rowHeight(row) for row in range(n_rows)]
-		)
-		height_of_header = gui_output_as_widget.horizontalHeader().height()
-		gui_output_as_widget.setFixedHeight(
-			height_of_rows + height_of_header + fudge
-		)
-		return
-
-	# ------------------------------------------------------------------------
-
 	def set_column_and_row_headers(
 		self,
 		table_widget: QTableWidget,

@@ -47,7 +47,7 @@ class AboutCommand:
 			"Jonathan Golob",
 			"Peter Heller",
 			"Geir Arne Hjelle",
-			"Inter-Univerity Consortium for\nPolitical and Social Research",
+			"Inter-University Consortium for\nPolitical and Social Research",
 			"Institute for Social Research,\nThe University of Michigan",
 			"William Jacoby",
 			"Jon Kiparsky",

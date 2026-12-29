@@ -218,7 +218,7 @@ class RedoCommand:
 		)
 
 		# Resize and finalize
-		self._director.common.resize_and_set_table_size(table_widget, 4)
+		self._director.resize_and_set_table_size(table_widget, 4)
 
 		return table_widget
 
@@ -417,7 +417,7 @@ class UndoCommand:
 		)
 
 		# Resize and finalize
-		self._director.common.resize_and_set_table_size(table_widget, 4)
+		self._director.resize_and_set_table_size(table_widget, 4)
 
 		return table_widget
 

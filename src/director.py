@@ -46,7 +46,10 @@ if TYPE_CHECKING:
 	from command_protocols import DisplayingCommand, SpacesCommand
 	from command_state import CommandState
 
-from constants import TEST_IF_ACTION_OR_SUBMENU_HAS_THREE_ITEMS
+from constants import (
+	EXTRA_COLUMN_WIDTH_IN_TABLES,
+	TEST_IF_ACTION_OR_SUBMENU_HAS_THREE_ITEMS,
+)
 from dependencies import DependencyChecking
 from dictionaries import (
 	FrozenDict,
@@ -437,12 +440,24 @@ class Status(QMainWindow):
 	) -> None:
 		"""Resize a table widget to fit its contents plus a fudge factor.
 
+		The Windows 11 style draws cells with more padding than Qt allows
+		for when fitting columns to contents. Each column is widened to
+		make up the difference, otherwise the longest entries would be cut
+		off and end in an ellipsis. Rows are resized after columns because
+		row height depends on how text wraps within the column width.
+
 		Args:
 			gui_output_as_widget: The table widget to resize
 			fudge: Additional height in pixels to add
 		"""
 		n_rows = gui_output_as_widget.rowCount()
 		gui_output_as_widget.resizeColumnsToContents()
+		for each_column in range(gui_output_as_widget.columnCount()):
+			gui_output_as_widget.setColumnWidth(
+				each_column,
+				gui_output_as_widget.columnWidth(each_column)
+				+ EXTRA_COLUMN_WIDTH_IN_TABLES,
+			)
 		gui_output_as_widget.resizeRowsToContents()
 		height_of_rows = sum(
 			[gui_output_as_widget.rowHeight(row) for row in range(n_rows)]
@@ -747,7 +762,7 @@ class Status(QMainWindow):
 		self.spaces_statusbar: QStatusBar = QStatusBar()
 		self.left_statusbar_message: str = "Left"
 		self.center_statusbar_message: str = ""
-		self.right_statusbar_message: str = "Spaces 2026"
+		self.right_statusbar_message: str = "Spaces 2027"
 		self.left_statusbar: QLabel = QLabel(self.left_statusbar_message)
 		self.right_statusbar: QLabel = QLabel(self.right_statusbar_message)
 
