@@ -1130,6 +1130,7 @@ class FactorAnalysisMachineLearningCommand:
 		# Now perform factor analysis
 		#
 		self._perform_factor_analysis_m_l_and_setup(n_components)
+		common.rank_when_similarities_match_configuration()
 		# Scree plot temporarily disabled - needs eigenvalue support
 		# common.create_plot_for_tabs("scree")
 		# common.create_plot_for_tabs("scree_factor")
@@ -1287,14 +1288,16 @@ class FactorAnalysisMachineLearningCommand:
 			self._factor_2_label,
 		]
 
+		# Distances are keyed by point label, so set up the points first
+		configuration_active.npoint = evaluations_active.nitem
+		configuration_active.range_points = evaluations_active.range_items
+		configuration_active.point_names = evaluations_active.item_names
+		configuration_active.point_labels = evaluations_active.item_labels
 		configuration_active.inter_point_distances()
 		common.set_axis_extremes_based_on_coordinates(
 			configuration_active.point_coords
 		)
 
-		configuration_active.range_points = evaluations_active.range_items
-		configuration_active.point_names = evaluations_active.item_names
-		configuration_active.point_labels = evaluations_active.item_labels
 		configuration_active.scores = x_new
 		configuration_active.scores.reset_index(inplace=True)
 		configuration_active.scores.rename(
@@ -1959,6 +1962,8 @@ class PrincipalComponentsCommand:
 			trans,
 		) = self._perform_principal_component_analysis(n_components)
 		self._establish_principal_components_as_active_configuration(trans)
+		self._director.configuration_active.inter_point_distances()
+		common.rank_when_similarities_match_configuration()
 		self._establish_pca_results_as_scores(X_pca_transformed)
 		self._print_pca(
 			pca_transformer, X_pca_transformed, x_pca_trans, transpose

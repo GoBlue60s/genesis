@@ -3996,6 +3996,8 @@ class SimilaritiesCommand:
 			"Similarities", "active", params)
 		self._read_similarities(file_name, value_type, common)
 		self._director.dependency_checker.detect_consistency_issues()
+		# Ranking needs a distance for every pair, so check consistency first
+		common.rank_when_similarities_match_configuration()
 		width = 8
 		decimals = 3
 		self._director.similarities_active.print_the_similarities(
@@ -4028,7 +4030,6 @@ class SimilaritiesCommand:
 				range(len(
 					self._director.similarities_active.similarities_as_list))
 			self._director.similarities_active.rank_similarities()
-			common.rank_when_similarities_match_configuration()
 		except (
 			FileNotFoundError,
 			PermissionError,

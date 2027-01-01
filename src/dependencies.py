@@ -130,7 +130,7 @@ class DependencyChecking:
 			# 	None, None, None,
 			# 	None, None, None),
 			"Similarities": (
-				"Similarity",
+				"Similarities",
 				"Points",
 				None,
 				similarities_active.nitem if similarities_active else 0,
