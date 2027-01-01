@@ -880,6 +880,7 @@ class Status(QMainWindow):
 			"Settings - vector sizing",
 			"Shepard",
 			"Similarities",
+			"Standardize",
 			"Status",
 			"Stress contribution",
 			"Target",
@@ -1015,7 +1016,7 @@ class Status(QMainWindow):
 			"Settings - display sizing", "Settings - layout options",
 			"Settings - plane", "Settings - plot settings",
 			"Settings - presentation layer", "Settings - segment sizing",
-			"Settings - vector sizing", "Similarities",
+			"Settings - vector sizing", "Similarities", "Standardize",
 			"Target", "Tester", "Uncertainty", "Undo", "Varimax")
 		interactive_only_commands = ( # noqa: F841
 			"Create", "New grouped data")

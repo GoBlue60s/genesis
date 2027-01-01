@@ -12,12 +12,13 @@ from PySide6.QtWidgets import QDialog # noqa: F401
 # from dialogs import MoveDialog, SelectItemsDialog, SetValueDialog
 
 from scipy.spatial import procrustes
+
+from exceptions import SpacesError
 # from rivalry import Rivalry
 
 if TYPE_CHECKING:
 	from common import Spaces
 	from director import Status
-	# from exceptions import SpacesError
 
 # ------------------------------------------------------------------------
 
@@ -475,6 +476,83 @@ class RotateCommand:
 			point_coords.iloc[each_point, hor_dim] = new_x
 			point_coords.iloc[each_point, vert_dim] = new_y
 
+		return
+
+	# ------------------------------------------------------------------------
+
+
+class StandardizeCommand:
+	"""The Standardize command resizes the active configuration to a
+	standard size. Every dimension is multiplied by the same value and the
+	center does not move, so shape, orientation and ranks are unchanged.
+	"""
+
+	def __init__(self, director: Status, common: Spaces) -> None:  # noqa: ARG002
+		self._director = director
+		self._director.command = "Standardize"
+		self._unknown_size_title = "Standardize problem"
+		self._unknown_size_message = (
+			"Size must be one of: sum_of_squares, average_distance"
+		)
+		self._no_size_title = "Configuration cannot be standardized"
+		self._no_size_message = (
+			"All points are in the same place, so the configuration "
+			"has no size to standardize."
+		)
+		return
+
+	# ------------------------------------------------------------------------
+
+	def execute(self, common: Spaces, size: str | None = None) -> None:
+		"""Standardize the size; the user is asked if size is not given."""
+		common.initiate_command_processes()
+		params = common.get_command_parameters("Standardize", size=size)
+		# Find the multiplier first, so a problem leaves nothing to undo
+		multiplier = self._determine_multiplier(params["size"])
+		common.capture_and_push_undo_state("Standardize", "active", params)
+		common.standardize_multiplier = multiplier
+		self._resize_around_center(multiplier)
+		self._director.scores_active.scores = pd.DataFrame()
+		self._director.configuration_active.inter_point_distances()
+		common.rank_when_similarities_match_configuration()
+		self._director.rivalry.create_or_revise_rivalry_attributes(
+			self._director, common
+		)
+		self._director.configuration_active.print_active_function()
+		common.create_plot_for_tabs("configuration")
+		self._director.create_widgets_for_output_and_log_tabs()
+		self._director.record_command_as_successfully_completed()
+		return
+
+	# ------------------------------------------------------------------------
+
+	def _determine_multiplier(self, size: str) -> float:
+		"""Return the value which makes the chosen measure of size equal 1."""
+		point_coords = self._director.configuration_active.point_coords
+		distances_from_center = np.linalg.norm(
+			point_coords - point_coords.mean(), axis=1
+		)
+		if size == "sum_of_squares":
+			current_size = float(np.linalg.norm(distances_from_center))
+		elif size == "average_distance":
+			current_size = float(distances_from_center.mean())
+		else:
+			raise SpacesError(
+				self._unknown_size_title, self._unknown_size_message)
+
+		if np.isclose(current_size, 0.0):
+			raise SpacesError(self._no_size_title, self._no_size_message)
+		return 1.0 / current_size
+
+	# ------------------------------------------------------------------------
+
+	def _resize_around_center(self, multiplier: float) -> None:
+		"""Move points toward or away from the center, which stays put."""
+		point_coords = self._director.configuration_active.point_coords
+		center = point_coords.mean()
+		self._director.configuration_active.point_coords = (
+			(point_coords - center) * multiplier + center
+		)
 		return
 
 	# ------------------------------------------------------------------------

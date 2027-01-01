@@ -114,6 +114,7 @@ from transformmenu import (
 	MoveCommand,
 	RescaleCommand,
 	RotateCommand,
+	StandardizeCommand,
 	VarimaxCommand,
 )
 from viewmenu import (
@@ -173,6 +174,7 @@ class GetterConfig(TypedDict, total=False):
 	default: float
 	step_size: float
 	options_title: str
+	default_index: int
 	options: list[str]
 	items: list[str]
 	items_source: str
@@ -1049,6 +1051,25 @@ command_dict: Mapping[str, CommandConfig] = MappingProxyType({
 			}
 		}
 	},
+	"Standardize": {
+		"type": "active",
+		"state_capture": ["configuration", "scores", "rivalry"],
+		"script_parameters": ["size"],
+		"execute_parameters": ["size"],
+		"interactive_getters": {
+			"size": {
+				"getter_type": "chose_option_dialog",
+				"title": "Standardize configuration",
+				"options_title": "Resize so that:",
+				"options": [
+					"Sum of squares equals 1",
+					"Average distance equals 1"
+				],
+				"values": ["sum_of_squares", "average_distance"],
+				"default_index": 0
+			}
+		}
+	},
 	"Status": {
 		"type": "passive",
 		"state_capture": [],
@@ -1571,6 +1592,22 @@ explain_dict = MappingProxyType({
 	"For each item i from 2 to n:\n"
 	"\tA line with the similarity between item i and each of the "
 	"previous items 1 to i-1 separated by commas.\n",
+	"Standardize": "Standardize is used to resize the active "
+	"configuration to a standard size.\n"
+	"This makes it easier to compare configurations from different "
+	"sources.\n"
+	"The user chooses which measure of size will equal 1:\n"
+	"\tSum of squares - the squared distances of the points from the "
+	"center add up to 1.\n"
+	"\tThis is the standard size Compare uses to compute disparity.\n"
+	"\tAverage distance - the points are, on average, a distance of 1 "
+	"from the center.\n"
+	"\tThis does not depend on the number of points.\n"
+	"Every dimension is multiplied by the same value, so the shape, "
+	"the orientation,\n"
+	"and the ranks of the distances do not change.\n"
+	"The center does not move. Use Center to move it to the origin.\n"
+	"The resulting configuration becomes the active configuration.",
 	"Status": "Status displays the current status of the program.",
 	"Stress contribution": "Stress contribution is used to identify "
 	"points that \ncontribute most to stress.",
@@ -1693,6 +1730,11 @@ button_dict = MappingProxyType({
 		"spaces_rescale_icon.jpg",
 		"rescale",
 		"Rescale dimensions",
+	),
+	"standardize": (
+		"spaces_standardize_icon.svg",
+		"standardize",
+		"Standardize size of configuration",
 	),
 	"rotate": (
 		"spaces_rotate_icon.jpg",
@@ -1889,6 +1931,12 @@ request_dict = MappingProxyType({
 	"move": (MoveCommand, None),
 	"invert": (InvertCommand, None),
 	"rescale": (RescaleCommand, None),
+	"standardize": (StandardizeCommand, None),
+	"standardize_sum_of_squares": (StandardizeCommand, "sum_of_squares"),
+	"standardize_average_distance": (
+		StandardizeCommand,
+		"average_distance",
+	),
 	"rotate": (RotateCommand, None),
 	"compare": (CompareCommand, None),
 	"varimax": (VarimaxCommand, None),
@@ -2343,6 +2391,11 @@ def create_widget_dict(parent: Status) -> FrozenDict:
 			SimilaritiesCommand,
 			"shared",
 			lambda: parent.squares.display_table("similarities"),
+		],
+		"Standardize": [
+			StandardizeCommand,
+			"shared",
+			lambda: parent.tables.display_table("configuration"),
 		],
 		"Status": [StatusCommand, "unique", None],
 		"Stress contribution": [
@@ -2891,6 +2944,27 @@ transform_menu_dict = MappingProxyType({
 		"rescale",
 		"Rescale dimensions in the active configuration",
 	],
+	"Standardize": {
+		"icon": "spaces_standardize_icon.svg",
+		"items": {
+			"Sum of squares equals 1": [
+				None,
+				"standardize_sum_of_squares",
+				(
+					"Resize so the squared distances from the center "
+					"add up to 1"
+				),
+			],
+			"Average distance equals 1": [
+				None,
+				"standardize_average_distance",
+				(
+					"Resize so points are, on average, a distance of 1 "
+					"from the center"
+				),
+			],
+		},
+	},
 	"Rotate": [
 		"spaces_rotate_icon.jpg",
 		"rotate",
@@ -4042,6 +4116,15 @@ title_generator_dict = MappingProxyType({
 		f"The {d.similarities_active.value_type} matrix has "
 		f"{d.similarities_active.nreferent} items"
 	),
+	"Standardize": lambda d: (
+		"Standardized: "
+		+ {
+			"sum_of_squares": "sum of squared distances from center",
+			"average_distance": "average distance from center",
+		}[d.undo_stack[-1].command_params["size"]]
+		+ " equals 1 (coordinates multiplied by "
+		f"{d.common.standardize_multiplier:.4g})"
+	),
 	"Status": lambda _: "Status of current session",
 	"Stress contribution": lambda d: (
 		f"Stress contribution of "
@@ -4224,6 +4307,7 @@ command_dependencies_dict = MappingProxyType({
 	"Shepard": ("configuration", "similarities", "distances",
 		"ranks_distances", "ranks_similarities"),
 	"Similarities": (),
+	"Standardize": ("configuration",),
 	"Status": (),
 	"Stress contribution": ("configuration", "similarities"),
 	"Target": (),

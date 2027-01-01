@@ -114,6 +114,7 @@ class Spaces:
 			columns=pd.Index(["Dimensionality", "Best Stress"])
 		)
 		self.shepard_axis: str = ""
+		self.standardize_multiplier: float = 1.0
 		self.point_to_plot_index: int = 0
 		self.focal_index: int = 0
 		self.point_index: int = 0
@@ -172,7 +173,7 @@ class Spaces:
 			"Settings - display sizing", "Settings - layout options",
 			"Settings - plane", "Settings - plot settings",
 			"Settings - presentation layer", "Settings - segment sizing",
-			"Settings - vector sizing", "Similarities",
+			"Settings - vector sizing", "Similarities", "Standardize",
 			"Target", "Tester", "Uncertainty", "Undo", "Varimax")
 		interactive_only_commands = ( # noqa: F841
 			"Create", "New grouped data")
@@ -3206,7 +3207,13 @@ class Spaces:
 				options_builder, getter_info
 			)
 
-		dialog = ChoseOptionDialog(title, options_title, options)
+		dialog = ChoseOptionDialog(
+			title,
+			options_title,
+			options,
+			# -1 opens the dialog with nothing selected
+			default_index=getter_info.get("default_index", -1),
+		)
 		result = dialog.exec()
 		if result != QDialog.DialogCode.Accepted:
 			self._raise_cancelled_error(command_name)
