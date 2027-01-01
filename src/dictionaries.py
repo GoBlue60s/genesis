@@ -1034,7 +1034,8 @@ command_dict: Mapping[str, CommandConfig] = MappingProxyType({
 				"title": "Shepard diagram",
 				"options_title": "Show similarity on:",
 				"options": ["X-axis (horizontal)", "Y-axis (vertical)"],
-				"values": ["X", "Y"]
+				"values": ["X", "Y"],
+				"default_index": 0
 			}
 		}
 	},
@@ -1743,7 +1744,7 @@ button_dict = MappingProxyType({
 	),
 	"shepard": (
 		"spaces_shepard_icon.jpg",
-		"shepard_similarities_on_x",
+		"shepard",
 		"Show Shepard diagram",
 	),
 	"mds": (
@@ -1950,6 +1951,7 @@ request_dict = MappingProxyType({
 	"ranks_distances": (RanksDistancesCommand, None),
 	"ranks_similarities": (RanksSimilaritiesCommand, None),
 	"ranks_differences": (RanksDifferencesCommand, None),
+	"shepard": (ShepardCommand, None),
 	"shepard_similarities_on_x": (ShepardCommand, "X"),
 	"shepard_similarities_on_y": (ShepardCommand, "Y"),
 	"stress_contribution": (StressContributionCommand, None),

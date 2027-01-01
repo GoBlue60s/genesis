@@ -580,8 +580,9 @@ class ShepardCommand:
 	def execute(
 		self,
 		common: Spaces,
-		axis_for_similarities: str = "",
+		axis_for_similarities: str | None = None,
 	) -> None:
+		"""Create the diagram; the user is asked if axis is not given."""
 		common.initiate_command_processes()
 		params = common.get_command_parameters(
 			"Shepard", axis_for_similarities=axis_for_similarities)
