@@ -45,6 +45,8 @@ class CompareCommand:
 		common.capture_and_push_undo_state("Compare", "active", {})
 
 		self._director.target_active.disparity = self._compare()
+		self._director.configuration_active.inter_point_distances()
+		common.rank_when_similarities_match_configuration()
 
 		self._create_compare_table()
 		self._director.scores_active.scores = pd.DataFrame()
@@ -67,7 +69,12 @@ class CompareCommand:
 
 		active_in = np.array(point_coords)
 		target_in = np.array(target_coords)
-		active_out, target_out, disparity = procrustes(active_in, target_in)
+		# procrustes rotates its second argument to match its first
+		target_out, active_out, disparity = procrustes(target_in, active_in)
+		# procrustes standardizes sizes, so restore the size of the target
+		target_size = np.linalg.norm(target_in - target_in.mean(axis=0))
+		target_out = target_out * target_size
+		active_out = active_out * target_size
 
 		point_coords = pd.DataFrame(
 			active_out,
@@ -109,15 +116,15 @@ class CompareCommand:
 		# Create an empty DataFrame with point names as index
 		compare_df = pd.DataFrame(index=pd.Index(active_config.point_names))
 
-		# Add the coordinates in an object-oriented way
-		# Use a loop to iterate over dimensions and set X/Y coordinates
-		for index, dim in [(hor_dim, "X"), (vert_dim, "Y")]:
-			compare_df[f"Active_{dim}"] = active_config.point_coords.iloc[
-				:, index
-			].apply(lambda x: f"{x:.2f}")
-			compare_df[f"Target_{dim}"] = target_config.point_coords.iloc[
-				:, index
-			].apply(lambda x: f"{x:.2f}")
+		# Column order must match the "compare" headers in dictionaries.py:
+		# both Active columns, then both Target columns
+		for name, config in [
+			("Active", active_config), ("Target", target_config)
+		]:
+			for index, dim in [(hor_dim, "X"), (vert_dim, "Y")]:
+				compare_df[f"{name}_{dim}"] = config.point_coords.iloc[
+					:, index
+				].apply(lambda x: f"{x:.2f}")
 
 		self._director.target_active.compare_df = compare_df
 
