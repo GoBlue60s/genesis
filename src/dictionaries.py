@@ -1025,10 +1025,17 @@ command_dict: Mapping[str, CommandConfig] = MappingProxyType({
 	"Shepard": {
 		"type": "passive",
 		"state_capture": [],
-		"script_parameters": ["axis_for_similarities"],
-		"execute_parameters": ["axis_for_similarities"],
+		"script_parameters": ["measure", "axis_for_similarities"],
 		"parameter_aliases": {"axis": "axis_for_similarities"},
 		"interactive_getters": {
+			"measure": {
+				"getter_type": "chose_option_dialog",
+				"title": "Shepard diagram",
+				"options_title": "Show:",
+				"options": ["Values", "Ranks"],
+				"values": ["values", "ranks"],
+				"default_index": 0
+			},
 			"axis_for_similarities": {
 				"getter_type": "chose_option_dialog",
 				"title": "Shepard diagram",
@@ -1570,8 +1577,12 @@ explain_dict = MappingProxyType({
 	"set the length of the \n"
 	"vectors and the size of their heads.",
 	"Shepard": "Shepard is used to create a Shepard diagram.\n"
-	"The user is asked which axis to use for similarities.\n"
+	"The user chooses whether to show values or ranks.\n"
+	"The plot and the table both show what was chosen.\n"
+	"The user also chooses which axis to use for similarities.\n"
 	"The other axis will be used for distances.\n"
+	"In the table similarities are above the diagonal and \n"
+	"distances are below it.\n"
 	"Depending on whether the measures represent \n"
 	"similarities or dissimilarities and which axis is used to \n"
 	"display similarities, a line will rise or descend from \n"
@@ -1952,8 +1963,22 @@ request_dict = MappingProxyType({
 	"ranks_similarities": (RanksSimilaritiesCommand, None),
 	"ranks_differences": (RanksDifferencesCommand, None),
 	"shepard": (ShepardCommand, None),
-	"shepard_similarities_on_x": (ShepardCommand, "X"),
-	"shepard_similarities_on_y": (ShepardCommand, "Y"),
+	"shepard_values_similarities_on_x": (
+		ShepardCommand,
+		{"measure": "values", "axis_for_similarities": "X"},
+	),
+	"shepard_values_similarities_on_y": (
+		ShepardCommand,
+		{"measure": "values", "axis_for_similarities": "Y"},
+	),
+	"shepard_ranks_similarities_on_x": (
+		ShepardCommand,
+		{"measure": "ranks", "axis_for_similarities": "X"},
+	),
+	"shepard_ranks_similarities_on_y": (
+		ShepardCommand,
+		{"measure": "ranks", "axis_for_similarities": "Y"},
+	),
 	"stress_contribution": (StressContributionCommand, None),
 	"principal": (PrincipalComponentsCommand, None),
 	"factor_analysis": (FactorAnalysisCommand, None),
@@ -2387,7 +2412,9 @@ def create_widget_dict(parent: Status) -> FrozenDict:
 		"Shepard": [
 			ShepardCommand,
 			"shared",
-			lambda: parent.squares.display_table("shepard"),
+			lambda: parent.squares.display_table(
+				f"shepard_{parent.common.shepard_measure}"
+			),
 		],
 		"Similarities": [
 			SimilaritiesCommand,
@@ -3043,16 +3070,46 @@ associations_menu_dict = MappingProxyType({
 	"Shepard diagram": {
 		"icon": "spaces_shepard_icon.jpg",
 		"items": {
-			"Similarities on x-axis": [
-				None,
-				"shepard_similarities_on_x",
-				"Display similarities on x-axis in Shepard diagram",
-			],
-			"Similarities on y-axis": [
-				None,
-				"shepard_similarities_on_y",
-				"Display similarities on y-axis in Shepard diagram",
-			],
+			"Values": {
+				"items": {
+					"Similarities on x-axis": [
+						None,
+						"shepard_values_similarities_on_x",
+						(
+							"Display values with similarities on x-axis "
+							"in Shepard diagram"
+						),
+					],
+					"Similarities on y-axis": [
+						None,
+						"shepard_values_similarities_on_y",
+						(
+							"Display values with similarities on y-axis "
+							"in Shepard diagram"
+						),
+					],
+				},
+			},
+			"Ranks": {
+				"items": {
+					"Similarities on x-axis": [
+						None,
+						"shepard_ranks_similarities_on_x",
+						(
+							"Display ranks with similarities on x-axis "
+							"in Shepard diagram"
+						),
+					],
+					"Similarities on y-axis": [
+						None,
+						"shepard_ranks_similarities_on_y",
+						(
+							"Display ranks with similarities on y-axis "
+							"in Shepard diagram"
+						),
+					],
+				},
+			},
 		},
 	},
 	"Stress contribution": [
@@ -3527,7 +3584,15 @@ square_table_dict: Mapping[str, SquareTableConfig] = MappingProxyType({
 		"format_str": "8.1f",
 		"diagonal": "0.0",
 	},
-	"shepard": {
+	"shepard_values": {
+		"source_attr": "similarities_active",
+		"data_attr": "shepard_diagram_table_as_dataframe",
+		"item_names_attr": "item_names",
+		"row_height": 4,
+		"format_str": "8.2f",
+		"diagonal": "-",
+	},
+	"shepard_ranks": {
 		"source_attr": "similarities_active",
 		"data_attr": "shepard_diagram_table_as_dataframe",
 		"item_names_attr": "item_names",
@@ -4111,8 +4176,12 @@ title_generator_dict = MappingProxyType({
 		f"width={d.undo_stack[-1].command_params.get('vector_width')}"
 	),
 	"Shepard": lambda d: (
-		f"Shepard: similarity on "
-		f"{d.undo_stack[-1].command_params.get('axis_for_similarities')}-axis"
+		f"Shepard diagram: {d.common.shepard_measure} of "
+		f"{d.similarities_active.value_type} "
+		f"({d.common.shepard_axis.lower()}-axis, above diagonal) "
+		"and distances "
+		f"({'y' if d.common.shepard_axis == 'X' else 'x'}-axis, "
+		"below diagonal)"
 	),
 	"Similarities": lambda d: (
 		f"The {d.similarities_active.value_type} matrix has "

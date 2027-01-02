@@ -1208,28 +1208,31 @@ class SimilaritiesFeature:
 
 	# ------------------------------------------------------------------------
 
-	def prepare_for_shepard_diagram(self) -> None:
+	def prepare_for_shepard_diagram(self, measure: str) -> None:
 		"""Create the table shown with the Shepard diagram.
 
-		Ranks of similarities are above the diagonal and ranks of distances
-		are below it.
+		Similarities are above the diagonal and distances are below it.
+
+		Args:
+			measure: "values" or "ranks", which of them the table shows
 		"""
-		nreferent = self._director.similarities_active.nreferent
-		ranked_similarities_as_list = (
-			self._director.similarities_active.ranked_similarities_as_list
-		)
-		ranked_distances_as_list = (
-			self._director.configuration_active.ranked_distances_as_list
-		)
-		item_names = self._director.similarities_active.item_names
+		configuration_active = self._director.configuration_active
+		nreferent = self.nreferent
+		item_names = self.item_names
+		if measure == "ranks":
+			similarities = self.ranked_similarities_as_list
+			distances = configuration_active.ranked_distances_as_list
+		else:
+			similarities = self.similarities_as_list
+			distances = configuration_active.distances_as_list
 
 		pd.set_option("display.float_format", lambda x: f"{x:.2f}")
 		shepard_square: np.ndarray = np.zeros((nreferent, nreferent))
-		# Both lists are in lower triangle order, so the ranks of similarities
+		# Both lists are in lower triangle order, so the similarities
 		# go above the diagonal by swapping the rows and columns
 		rows, columns = np.tril_indices(nreferent, k=-1)
-		shepard_square[rows, columns] = ranked_distances_as_list
-		shepard_square[columns, rows] = ranked_similarities_as_list
+		shepard_square[rows, columns] = distances
+		shepard_square[columns, rows] = similarities
 		shepard_diagram_table_as_square = shepard_square
 		shepard_diagram_table_as_dataframe = pd.DataFrame(
 			shepard_diagram_table_as_square,
@@ -1245,6 +1248,35 @@ class SimilaritiesFeature:
 				shepard_diagram_table_as_dataframe
 
 		return
+
+	# ------------------------------------------------------------------------
+
+	def get_shepard_plot_data(
+		self, measure: str, axis_for_similarities: str
+	) -> tuple[str, pd.Series, str, pd.Series]:
+		"""Supply what both presentation layers plot in a Shepard diagram.
+
+		Args:
+			measure: "values" or "ranks"
+			axis_for_similarities: "X" or "Y"
+
+		Returns:
+			Horizontal label and data, then vertical label and data
+		"""
+		kind = (
+			"similarity" if self.value_type == "similarities"
+			else "dissimilarity"
+		)
+		if measure == "ranks":
+			similarity = (f"Rank of {kind}", self.ranks_df["Similarity_Rank"])
+			distance = ("Rank of distance", self.ranks_df["Distance_Rank"])
+		else:
+			similarity = (kind.capitalize(), self.ranks_df["Similarity"])
+			distance = ("Distance", self.ranks_df["Distance_AB"])
+
+		if axis_for_similarities == "X":
+			return *similarity, *distance
+		return *distance, *similarity
 
 	# ------------------------------------------------------------------------
 

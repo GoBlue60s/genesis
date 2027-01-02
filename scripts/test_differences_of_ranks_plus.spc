@@ -11,7 +11,7 @@ Ranks similarities
 Status
 Ranks differences
 Status
-Shepard axis_for_similarities="X"
+Shepard measure="ranks" axis_for_similarities="X"
 Status
-Shepard axis_for_similarities="Y"
+Shepard measure="ranks" axis_for_similarities="Y"
 Status

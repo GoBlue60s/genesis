@@ -11,7 +11,7 @@ if TYPE_CHECKING:
 	from PySide6.QtWidgets import QGraphicsGridLayout
 	# import numpy as np
 	from director import Status
-from exceptions import UnderDevelopmentError, SelectionError
+from exceptions import UnderDevelopmentError
 
 from PySide6.QtWidgets import QSizePolicy, QSpacerItem, QVBoxLayout, QWidget
 
@@ -455,56 +455,27 @@ class PyQtGraphCommon:
 	# -----------------------------------------------------------------------
 
 	def plot_shep_using_pyqtgraph(self) -> pg.GraphicsLayoutWidget:
-		distances_as_list = (
-			self._director.configuration_active.distances_as_list
-		)
-		similarities_as_list = (
-			self._director.similarities_active.similarities_as_list
-		)
-		range_similarities = (
-			self._director.similarities_active.range_similarities
-		)
-		ranks_df = self._director.similarities_active.ranks_df
-		shepard_axis = self._director.common.shepard_axis
-		command = self._director.command
-
-		x_coords = []
-		y_coords = []
-		graphics_layout_widget, plot = (
-			self._director.pyqtgraph_common.begin_pyqtgraph_plot_with_title(
-				"Shepard Diagram"
+		common = self._director.common
+		hor_label, hor_data, vert_label, vert_data = (
+			self._director.similarities_active.get_shepard_plot_data(
+				common.shepard_measure, common.shepard_axis
 			)
 		)
-		plot.showGrid(x=True, y=True)
-		pen = pg.mkPen(color=(255, 0, 0))
-		if shepard_axis == "Y":
-			hor_max = max(distances_as_list)
-			hor_min = min(distances_as_list)
-			vert_max = max(similarities_as_list)
-			vert_min = min(similarities_as_list)
-			plot.setLabel("bottom", "Distance", color="k", size="15pt")
-			plot.setLabel("left", "Similarity", color="k", size="15pt")
-			for each_dyad in range_similarities:
-				x_coords.append(ranks_df.loc[each_dyad, "Distance_AB"])
-				y_coords.append(ranks_df.loc[each_dyad, "Similarity"])
 
-		elif shepard_axis == "X":
-			# elif self._director.current_command.shepard_axis == "X":
-			vert_max = max(distances_as_list)
-			vert_min = min(distances_as_list)
-			hor_max = max(similarities_as_list)
-			hor_min = min(similarities_as_list)
-			plot.setLabel("left", "Distance", color="k", size="15pt")
-			plot.setLabel("bottom", "Similarity", color="k", size="15pt")
-			for each_dyad in range_similarities:
-				x_coords.append(ranks_df.loc[each_dyad, "Similarity"])
-				y_coords.append(ranks_df.loc[each_dyad, "Distance_AB"])
-		else:
-			raise SelectionError(command, "No axis selected")
-		line = pg.PlotDataItem(x_coords, y_coords, pen=pen)
+		graphics_layout_widget, plot = self.begin_pyqtgraph_plot_with_title(
+			f"Shepard Diagram - {common.shepard_measure.capitalize()}"
+		)
+		plot.showGrid(x=True, y=True)
+		plot.setLabel("bottom", hor_label, color="k", size="15pt")
+		plot.setLabel("left", vert_label, color="k", size="15pt")
+		line = pg.PlotDataItem(
+			hor_data.to_numpy(),
+			vert_data.to_numpy(),
+			pen=pg.mkPen(color=(255, 0, 0)),
+		)
 		plot.addItem(line)
-		plot.setXRange(hor_min, hor_max)
-		plot.setYRange(vert_min, vert_max)
+		plot.setXRange(hor_data.min(), hor_data.max())
+		plot.setYRange(vert_data.min(), vert_data.max())
 		return graphics_layout_widget
 
 	# ------------------------------------------------------------------------

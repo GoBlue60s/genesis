@@ -9,9 +9,10 @@ import pandas as pd
 
 from exceptions import (
 	SelectionError,
+	SpacesError,
 	# UnderDevelopmentError,
 )
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
 	from common import Spaces
@@ -566,13 +567,18 @@ class RanksSimilaritiesCommand:
 	# ------------------------------------------------------------------------
 
 class ShepardCommand:
-	"""The Shepard command creates shepard diagram - rank of
-	distance against rank or similarity
+	"""The Shepard command creates a Shepard diagram - similarities against
+	distances, showing either their values or their ranks.
 	"""
 
 	def __init__(self, director: Status, common: Spaces) -> None: # noqa: ARG002
 		self._director = director
 		self._director.command = "Shepard"
+		self._unknown_choice_title = "Shepard diagram problem"
+		self._unknown_choice_message = (
+			"measure must be values or ranks, and "
+			"axis_for_similarities must be X or Y"
+		)
 		return
 
 	# ------------------------------------------------------------------------
@@ -580,31 +586,43 @@ class ShepardCommand:
 	def execute(
 		self,
 		common: Spaces,
-		axis_for_similarities: str | None = None,
+		choices: dict[str, Any] | None = None,
 	) -> None:
-		"""Create the diagram; the user is asked if axis is not given."""
+		"""Create the diagram and its table.
+
+		Menu items supply choices (measure and axis_for_similarities).
+		Without them the user is asked, or the script supplies them.
+		"""
 		common.initiate_command_processes()
-		params = common.get_command_parameters(
-			"Shepard", axis_for_similarities=axis_for_similarities)
-		axis_for_similarities = params["axis_for_similarities"]
+		params = common.get_command_parameters("Shepard", **(choices or {}))
+		self._check_choices(params)
 		common.capture_and_push_undo_state("Shepard", "passive", params)
-		common.shepard_axis = axis_for_similarities
-		_print_shepard_diagram_confirmation(axis_for_similarities)
-		self._director.similarities_active.prepare_for_shepard_diagram()
+		common.shepard_measure = params["measure"]
+		common.shepard_axis = params["axis_for_similarities"]
+		similarities_active = self._director.similarities_active
+		similarities_active.prepare_for_shepard_diagram(
+			common.shepard_measure)
+		print(
+			f"\n\tShepard diagram created showing {common.shepard_measure}, "
+			f"with {similarities_active.value_type} on "
+			f"{common.shepard_axis} axis."
+		)
 		common.create_plot_for_tabs("shepard")
 		self._director.create_widgets_for_output_and_log_tabs()
 		self._director.record_command_as_successfully_completed()
 		return
 
-# --------------------------------------------------------------------------
+	# ------------------------------------------------------------------------
 
-def _print_shepard_diagram_confirmation(axis_for_similarities: str) -> None:
-
-	print(
-		f"\n\tShepard diagram created with similarities on "
-		f"{axis_for_similarities} axis."
-	)
-	return
+	def _check_choices(self, params: dict[str, str]) -> None:
+		"""Raise an error if a script supplied an unknown choice."""
+		if (
+			params["measure"] not in ("values", "ranks")
+			or params["axis_for_similarities"] not in ("X", "Y")
+		):
+			raise SpacesError(
+				self._unknown_choice_title, self._unknown_choice_message)
+		return
 
 # --------------------------------------------------------------------------
 

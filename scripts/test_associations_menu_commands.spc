@@ -23,8 +23,8 @@ Ranks similarities
 # Test Scree command (requires use_metric parameter) deprecated
 # Scree use_metric=False
 
-# Test Shepard command (requires axis parameter)
-Shepard axis="X-axis (horizontal)"
+# Test Shepard command (requires measure and axis parameters)
+Shepard measure="values" axis="X-axis (horizontal)"
 
 # Test Status to show final state
 Status

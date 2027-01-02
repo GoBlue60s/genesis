@@ -114,6 +114,7 @@ class Spaces:
 			columns=pd.Index(["Dimensionality", "Best Stress"])
 		)
 		self.shepard_axis: str = ""
+		self.shepard_measure: str = "values"
 		self.standardize_multiplier: float = 1.0
 		self.point_to_plot_index: int = 0
 		self.focal_index: int = 0

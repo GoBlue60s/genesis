@@ -3,8 +3,10 @@
 Configuration file="C:/PythonProjects/genesis/data/Elections/1976/Post_1976_conf.txt"
 Similarities file="C:/PythonProjects/genesis/data/Elections/1976/post_1976_los.txt" value_type="dissimilarities"
 Status
-Shepard axis_for_similarities="X"
+Shepard measure="values" axis_for_similarities="X"
 Undo
 Redo
-Shepard axis_for_similarities="X"
-Shepard axis_for_similarities="Y"
+Shepard measure="values" axis_for_similarities="X"
+Shepard measure="values" axis_for_similarities="Y"
+Shepard measure="ranks" axis_for_similarities="X"
+Shepard measure="ranks" axis_for_similarities="Y"

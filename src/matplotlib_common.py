@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
 	from director import Status
 
-from exceptions import SelectionError, UnderDevelopmentError
+from exceptions import UnderDevelopmentError
 from constants import MAXIMUM_NUMBER_OF_DIMENSIONS_FOR_PLOTTING
 
 # ------------------------------------------------------------------------
@@ -233,73 +233,21 @@ class MatplotlibCommon:
 	# --------------------------------------------------------------------
 
 	def plot_shep_using_matplotlib(self) -> plt.Figure:
-		shepard_axis = self._director.common.shepard_axis
-		distances_as_list = (
-			self._director.configuration_active.distances_as_list
+		common = self._director.common
+		hor_label, hor_data, vert_label, vert_data = (
+			self._director.similarities_active.get_shepard_plot_data(
+				common.shepard_measure, common.shepard_axis
+			)
 		)
-		similarities_as_list = (
-			self._director.similarities_active.similarities_as_list
-		)
-		range_similarities = (
-			self._director.similarities_active.range_similarities
-		)
-		ndyad = self._director.similarities_active.ndyad
-		ranks_df = self._director.similarities_active.ranks_df
-		command = self._director.command
 
 		fig, ax = self.begin_matplotlib_plot_with_title(
-			"Shepard Diagram"
+			f"Shepard Diagram - {common.shepard_measure.capitalize()}"
 		)
-		if shepard_axis == "Y":
-			# if self._director.current_command.shepard_axis == 'Y':
-			hor_max = max(distances_as_list)
-			hor_min = min(distances_as_list)
-			vert_max = max(similarities_as_list)
-			vert_min = min(similarities_as_list)
-			#
-			ax.set_xlabel("Distance")
-			ax.set_ylabel("Similarity")
-			#
-			for each_dyad in range_similarities:
-				if each_dyad != ndyad - 1:
-					ax.plot(
-						(
-							ranks_df.loc[each_dyad, "Distance_AB"],
-							ranks_df.loc[each_dyad + 1, "Distance_AB"],
-						),
-						(
-							ranks_df.loc[each_dyad, "Similarity"],
-							ranks_df.loc[each_dyad + 1, "Similarity"],
-						),
-						color="k",
-					)
-		elif shepard_axis == "X":
-			# elif self._director.current_command.shepard_axis == "X":
-			vert_max = max(distances_as_list)
-			vert_min = min(distances_as_list)
-			hor_max = max(similarities_as_list)
-			hor_min = min(similarities_as_list)
-			ax.set_ylabel("Distance")
-			ax.set_xlabel("Similarity")
-			for each_dyad in range_similarities:
-				if each_dyad != ndyad - 1:
-					ax.plot(
-						(
-							ranks_df.loc[each_dyad, "Similarity"],
-							ranks_df.loc[each_dyad + 1, "Similarity"],
-						),
-						(
-							ranks_df.loc[each_dyad, "Distance_AB"],
-							ranks_df.loc[each_dyad + 1, "Distance_AB"],
-						),
-						color="k",
-					)
-		else:
-			raise SelectionError(command, "No axis selected")
-		ax.set_xlim(hor_min, hor_max)
-		ax.set_ylim(vert_min, vert_max)
-
-		self._director.similarities_active.ranks_df = ranks_df
+		ax.set_xlabel(hor_label)
+		ax.set_ylabel(vert_label)
+		ax.plot(hor_data, vert_data, color="k")
+		ax.set_xlim(hor_data.min(), hor_data.max())
+		ax.set_ylim(vert_data.min(), vert_data.max())
 
 		return fig
 
