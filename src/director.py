@@ -1269,11 +1269,12 @@ class Status(QMainWindow):
 		print(f"Unable to complete {command} command")
 		#
 		# eliminate last entry from undo stack ONLY if it
-		# belongs to this command
+		# was pushed by this run of the command
 		# (A command may fail before it pushes to the undo stack, in which case
-		# we shouldn't remove the previous command's state)
+		# we shouldn't remove the previous command's state, even when the
+		# previous command was the same command)
 		#
-		if len(undo_stack) > 0 and undo_stack_source[-1] == command:
+		if self._was_last_undo_state_pushed_by_this_run():
 			del undo_stack[-1]
 			del undo_stack_source[-1]
 
@@ -1285,6 +1286,20 @@ class Status(QMainWindow):
 		self.obtained_parameters.clear()
 
 		return
+
+	# ------------------------------------------------------------------------
+
+	def _was_last_undo_state_pushed_by_this_run(self) -> bool:
+		"""Check whether the run in process pushed the last undo state.
+
+		command_states gets a None entry when a command starts, which is
+		replaced by the state the command pushes. Comparing the states
+		themselves, not command names, tells two runs of a command apart.
+		"""
+		return (
+			bool(self.undo_stack)
+			and self.undo_stack[-1] is self.command_states[-1]
+		)
 
 	# ------------------------------------------------------------------------
 
