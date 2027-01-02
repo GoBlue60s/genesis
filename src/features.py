@@ -21,6 +21,7 @@ if TYPE_CHECKING:
 #     MAXIMUM_NUMBER_OF_DIMENSIONS_FOR_PLOTTING,
 # )
 
+from constants import DECIMALS_FOR_RANKS, DECIMALS_FOR_VALUES
 from exceptions import DependencyError, SpacesError
 
 # --------------------------------------------------------------------------
@@ -1096,6 +1097,8 @@ class SimilaritiesFeature:
 		self.differences_of_ranks_as_dataframe = pd.DataFrame()
 		self.shepard_diagram_table_as_square: np.ndarray = np.empty(0)
 		self.shepard_diagram_table_as_dataframe = pd.DataFrame()
+		# decimals above and below the diagonal, in Output and Record tabs
+		self.shepard_decimals: tuple[int, int] = (0, 0)
 		self.ndyad: int = 0  # kept from previous
 		self.range_dyads: range = range(0)  # kept from previous
 		self.n_pairs: int = 0  # kept from previous
@@ -1222,9 +1225,12 @@ class SimilaritiesFeature:
 		if measure == "ranks":
 			similarities = self.ranked_similarities_as_list
 			distances = configuration_active.ranked_distances_as_list
+			self.shepard_decimals = (DECIMALS_FOR_RANKS, DECIMALS_FOR_RANKS)
 		else:
 			similarities = self.similarities_as_list
 			distances = configuration_active.distances_as_list
+			self.shepard_decimals = (
+				self._determine_decimals_needed(), DECIMALS_FOR_VALUES)
 
 		pd.set_option("display.float_format", lambda x: f"{x:.2f}")
 		shepard_square: np.ndarray = np.zeros((nreferent, nreferent))
@@ -1247,6 +1253,46 @@ class SimilaritiesFeature:
 			shepard_diagram_table_as_dataframe = \
 				shepard_diagram_table_as_dataframe
 
+		return
+
+	# ------------------------------------------------------------------------
+
+	def _determine_decimals_needed(self) -> int:
+		"""Return the decimals needed to show the similarities as read.
+
+		Whole numbers need none. At most DECIMALS_FOR_VALUES are used.
+		"""
+		similarities = np.array(self.similarities_as_list, dtype=float)
+		for each_decimals in range(DECIMALS_FOR_VALUES):
+			if np.allclose(
+				similarities, similarities.round(each_decimals),
+				rtol=0.0, atol=1e-9
+			):
+				return each_decimals
+		return DECIMALS_FOR_VALUES
+
+	# ------------------------------------------------------------------------
+
+	def print_the_shepard_table(self, measure: str, common: Spaces) -> None:
+		"""Print the table shown with the Shepard diagram.
+
+		Args:
+			measure: "values" or "ranks", which of them the table shows
+			common: Supplies the printing of the matrix
+		"""
+		print(
+			f"\n\t{measure.capitalize()} of {self.value_type} are above "
+			f"the diagonal, {measure} of distances are below it\n"
+		)
+		decimals_above, decimals_below = self.shepard_decimals
+		common.print_full_square_nonsymmetric(
+			decimals_above,
+			decimals_below,
+			self.item_labels,
+			self.item_names,
+			self.shepard_diagram_table_as_square,
+			common.width,
+		)
 		return
 
 	# ------------------------------------------------------------------------

@@ -1789,20 +1789,8 @@ class Spaces:
 			return
 
 		label_indent = "  "
-		name_separator = "\t"
-
-		# Print items with their labels and names
-		for label, name in zip(labels, names, strict=True):
-			print(f"\t\t{label}{name_separator}{name}")
-
-		# Calculate spacing to align headers with data columns
-		# Account for label_indent (2 spaces) + max label width + 1 space
 		max_label_width = max(len(label) for label in labels)
-		header_spacing = len(label_indent) + max_label_width + 1
-
-		# Format and print column headers
-		header_line = "".join(f"{label:>{width}}" for label in labels)
-		print(f"\n{' ' * header_spacing}{header_line}")
+		Spaces._print_items_and_column_headers(labels, names, width)
 
 		# Print first row (just the label with diagonal "----")
 		diagonal_placeholder = "----".rjust(width)
@@ -1825,6 +1813,68 @@ class Spaces:
 			)
 			print(row_output)
 
+		return
+
+	# ------------------------------------------------------------------------
+
+	@staticmethod
+	def print_full_square_nonsymmetric(
+		decimals_above: int,
+		decimals_below: int,
+		labels: list[str],
+		names: list[str],
+		values: np.ndarray,
+		width: int,
+	) -> None:
+		"""Print all of a square matrix whose two halves differ.
+
+		Use print_lower_triangle when the matrix is symmetric. Labels and
+		column headers have the same layout as in print_lower_triangle.
+
+		Args:
+			decimals_above: Number of decimal places above the diagonal
+			decimals_below: Number of decimal places below the diagonal
+			labels: Short labels (up to 4 chars) for items
+			names: Full names for items
+			values: Square matrix of values; its diagonal is not shown
+			width: Field width for formatting numbers
+		"""
+		if len(labels) == 0 or len(names) == 0 or len(values) == 0:
+			return
+
+		max_label_width = max(len(label) for label in labels)
+		Spaces._print_items_and_column_headers(labels, names, width)
+
+		for each_row, label in enumerate(labels):
+			formatted_values = ""
+			for each_column, value in enumerate(values[each_row]):
+				if each_row == each_column:
+					formatted_values += "----".rjust(width)
+					continue
+				decimals = (
+					decimals_above if each_column > each_row
+					else decimals_below
+				)
+				formatted_values += f"{value:{width}.{decimals}f}"
+			print(f"  {label:<{max_label_width + 1}}{formatted_values}")
+
+		return
+
+	# ------------------------------------------------------------------------
+
+	@staticmethod
+	def _print_items_and_column_headers(
+		labels: list[str], names: list[str], width: int
+	) -> None:
+		"""Print the items, then the column headers of a printed matrix."""
+		for label, name in zip(labels, names, strict=True):
+			print(f"\t\t{label}\t{name}")
+
+		# Align headers with the data: indent of 2 spaces, then the widest
+		# label, then 1 space
+		max_label_width = max(len(label) for label in labels)
+		header_line = "".join(f"{label:>{width}}" for label in labels)
+		print(f"\n{' ' * (max_label_width + 3)}{header_line}")
 		return
 
 		# --------------------------------------------------------------------

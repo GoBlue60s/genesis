@@ -7,6 +7,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from constants import DECIMALS_FOR_RANKS
 from exceptions import (
 	SelectionError,
 	SpacesError,
@@ -477,18 +478,18 @@ class RanksDifferencesCommand:
 	def _print_rank_differences(self, common: Spaces) -> None:
 		"""Print the differences of ranks in lower triangular format."""
 		similarities_active = self._director.similarities_active
-		print("\n\tDifference of Ranks")
+		print("\n\tDifference of Ranks\n")
 		# Convert flat array to lower triangular list of lists
 		flat_array = similarities_active.differences_of_ranks_as_list
 		lower_triangular = self._build_lower_triangular(
 			flat_array, similarities_active.nreferent)
 		common.print_lower_triangle(
-			0,  # decimals (ranks are integers)
+			DECIMALS_FOR_RANKS,
 			similarities_active.item_labels,
 			similarities_active.item_names,
 			similarities_active.nreferent,
 			lower_triangular,
-			6  # width
+			common.width
 		)
 		return
 
@@ -524,8 +525,9 @@ class RanksDistancesCommand:
 		params = common.get_command_parameters("Ranks distances")
 		common.capture_and_push_undo_state(
 			"Ranks distances", "passive", params)
+		print("\n\tRanks of distances\n")
 		common.print_lower_triangle(
-			common.decimals,
+			DECIMALS_FOR_RANKS,
 			self._director.configuration_active.point_labels,
 			self._director.configuration_active.point_names,
 			self._director.configuration_active.npoint,
@@ -552,8 +554,12 @@ class RanksSimilaritiesCommand:
 		params = common.get_command_parameters("Ranks similarities")
 		common.capture_and_push_undo_state(
 			"Ranks similarities", "passive", params)
+		print(
+			"\n\tRanks of "
+			f"{self._director.similarities_active.value_type}\n"
+		)
 		common.print_lower_triangle(
-			common.decimals,
+			DECIMALS_FOR_RANKS,
 			self._director.similarities_active.item_labels,
 			self._director.similarities_active.item_names,
 			self._director.similarities_active.nitem,
@@ -607,6 +613,8 @@ class ShepardCommand:
 			f"with {similarities_active.value_type} on "
 			f"{common.shepard_axis} axis."
 		)
+		similarities_active.print_the_shepard_table(
+			common.shepard_measure, common)
 		common.create_plot_for_tabs("shepard")
 		self._director.create_widgets_for_output_and_log_tabs()
 		self._director.record_command_as_successfully_completed()

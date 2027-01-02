@@ -2412,9 +2412,7 @@ def create_widget_dict(parent: Status) -> FrozenDict:
 		"Shepard": [
 			ShepardCommand,
 			"shared",
-			lambda: parent.squares.display_table(
-				f"shepard_{parent.common.shepard_measure}"
-			),
+			lambda: parent.squares.display_table("shepard"),
 		],
 		"Similarities": [
 			SimilaritiesCommand,
@@ -3448,13 +3446,18 @@ class BasicTableConfig(TypedDict):
 
 
 class SquareTableConfig(TypedDict):
-	"""Entry of square_table_dict."""
+	"""Entry of square_table_dict.
+
+	An entry has either format_str, or decimals_attr when the source supplies
+	the decimals to use above and below the diagonal.
+	"""
 
 	source_attr: str
 	data_attr: str
 	item_names_attr: str
 	row_height: int
-	format_str: str
+	format_str: NotRequired[str]
+	decimals_attr: NotRequired[str]
 	diagonal: str
 
 
@@ -3584,20 +3587,12 @@ square_table_dict: Mapping[str, SquareTableConfig] = MappingProxyType({
 		"format_str": "8.1f",
 		"diagonal": "0.0",
 	},
-	"shepard_values": {
+	"shepard": {
 		"source_attr": "similarities_active",
 		"data_attr": "shepard_diagram_table_as_dataframe",
 		"item_names_attr": "item_names",
 		"row_height": 4,
-		"format_str": "8.2f",
-		"diagonal": "-",
-	},
-	"shepard_ranks": {
-		"source_attr": "similarities_active",
-		"data_attr": "shepard_diagram_table_as_dataframe",
-		"item_names_attr": "item_names",
-		"row_height": 4,
-		"format_str": "8.1f",
+		"decimals_attr": "shepard_decimals",
 		"diagonal": "-",
 	},
 })

@@ -161,11 +161,17 @@ class SquareTableWidget:
 		data = getattr(source, config["data_attr"])
 		item_names = getattr(source, config["item_names_attr"])
 		row_height = config["row_height"]
-		format_str = config["format_str"]
 		diagonal = config["diagonal"]
+		# Formats above and below the diagonal differ only when the source
+		# supplies the decimals for each
+		if "decimals_attr" in config:
+			above, below = getattr(source, config["decimals_attr"])
+			formats = (f"8.{above}f", f"8.{below}f")
+		else:
+			formats = (config["format_str"], config["format_str"])
 
 		result = self._build_square_table(
-			data, item_names, item_names, row_height, format_str, diagonal
+			data, item_names, item_names, row_height, formats, diagonal
 		)
 
 		return result
@@ -178,10 +184,14 @@ class SquareTableWidget:
 		row_headers: list[str],
 		column_headers: list[str],
 		row_height: int,
-		format_str: str,
+		formats: tuple[str, str],
 		diagonal: str,
 	) -> QTableWidget:
-		"""Build a square table with the given data and formatting"""
+		"""Build a square table with the given data and formatting
+
+		formats are those used above and below the diagonal.
+		"""
+		format_above, format_below = formats
 		try:
 			# Create the table widget
 			table_widget = QTableWidget(data.shape[0], data.shape[1])
@@ -194,8 +204,10 @@ class SquareTableWidget:
 					# Format the value, using the diagonal string for diagonal
 					if row == col:
 						formatted_value = diagonal
+					elif col > row:
+						formatted_value = f"{value:{format_above}}"
 					else:
-						formatted_value = f"{value:{format_str}}"
+						formatted_value = f"{value:{format_below}}"
 
 					item = QTableWidgetItem(formatted_value)
 					item.setTextAlignment(

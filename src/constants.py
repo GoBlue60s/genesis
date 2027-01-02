@@ -57,3 +57,8 @@ TEST_IF_REFERENCE_POINTS_SELECTED: int = 2
 # Battleground assignment values
 BATTLEGROUND_ASSIGNMENT: int = 1
 SETTLED_ASSIGNMENT: int = 2
+
+# Tied ranks can be halves, so ranks need one decimal
+DECIMALS_FOR_RANKS: int = 1
+# Most decimals shown for similarities, and always shown for distances
+DECIMALS_FOR_VALUES: int = 2
