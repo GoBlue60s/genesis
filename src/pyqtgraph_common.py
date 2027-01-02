@@ -464,7 +464,6 @@ class PyQtGraphCommon:
 		range_similarities = (
 			self._director.similarities_active.range_similarities
 		)
-		ndyad = self._director.similarities_active.ndyad
 		ranks_df = self._director.similarities_active.ranks_df
 		shepard_axis = self._director.common.shepard_axis
 		command = self._director.command
@@ -486,9 +485,8 @@ class PyQtGraphCommon:
 			plot.setLabel("bottom", "Distance", color="k", size="15pt")
 			plot.setLabel("left", "Similarity", color="k", size="15pt")
 			for each_dyad in range_similarities:
-				if each_dyad != ndyad - 1:
-					x_coords.append(ranks_df.loc[each_dyad, "Distance_AB"])
-					y_coords.append(ranks_df.loc[each_dyad, "Similarity"])
+				x_coords.append(ranks_df.loc[each_dyad, "Distance_AB"])
+				y_coords.append(ranks_df.loc[each_dyad, "Similarity"])
 
 		elif shepard_axis == "X":
 			# elif self._director.current_command.shepard_axis == "X":
@@ -499,9 +497,8 @@ class PyQtGraphCommon:
 			plot.setLabel("left", "Distance", color="k", size="15pt")
 			plot.setLabel("bottom", "Similarity", color="k", size="15pt")
 			for each_dyad in range_similarities:
-				if each_dyad != ndyad - 1:
-					x_coords.append(ranks_df.loc[each_dyad, "Similarity"])
-					y_coords.append(ranks_df.loc[each_dyad, "Distance_AB"])
+				x_coords.append(ranks_df.loc[each_dyad, "Similarity"])
+				y_coords.append(ranks_df.loc[each_dyad, "Distance_AB"])
 		else:
 			raise SelectionError(command, "No axis selected")
 		line = pg.PlotDataItem(x_coords, y_coords, pen=pen)

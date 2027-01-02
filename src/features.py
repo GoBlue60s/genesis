@@ -1209,6 +1209,11 @@ class SimilaritiesFeature:
 	# ------------------------------------------------------------------------
 
 	def prepare_for_shepard_diagram(self) -> None:
+		"""Create the table shown with the Shepard diagram.
+
+		Ranks of similarities are above the diagonal and ranks of distances
+		are below it.
+		"""
 		nreferent = self._director.similarities_active.nreferent
 		ranked_similarities_as_list = (
 			self._director.similarities_active.ranked_similarities_as_list
@@ -1220,20 +1225,11 @@ class SimilaritiesFeature:
 
 		pd.set_option("display.float_format", lambda x: f"{x:.2f}")
 		shepard_square: np.ndarray = np.zeros((nreferent, nreferent))
-		next_dist = 0
-		next_simi = 0
-		for each_item in range(nreferent):
-			for that_item in range(nreferent):
-				if each_item < that_item:
-					shepard_square[each_item][that_item] = (
-						ranked_similarities_as_list[next_simi]
-					)
-					next_simi += 1
-				elif each_item > that_item:
-					shepard_square[each_item][that_item] = (
-						ranked_distances_as_list[next_dist]
-					)
-					next_dist += 1
+		# Both lists are in lower triangle order, so the ranks of similarities
+		# go above the diagonal by swapping the rows and columns
+		rows, columns = np.tril_indices(nreferent, k=-1)
+		shepard_square[rows, columns] = ranked_distances_as_list
+		shepard_square[columns, rows] = ranked_similarities_as_list
 		shepard_diagram_table_as_square = shepard_square
 		shepard_diagram_table_as_dataframe = pd.DataFrame(
 			shepard_diagram_table_as_square,
